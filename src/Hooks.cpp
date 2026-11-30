@@ -37,6 +37,16 @@ namespace Hooks
 		_Nullsub();
 	}
 
+	void* HavokHooks::hkbClipGenerator_dtor(RE::hkbClipGenerator* a_this, std::uint32_t a_flags)
+	{
+		if (const auto main = RE::Main::GetSingleton(); main && main->GetRuntimeData().gameActive) {
+			OpenAnimationReplacer::GetSingleton().OnClipGeneratorDestroyed(a_this);
+		}
+
+		// a_flags must be forwarded; it arrives in edx
+		return _hkbClipGenerator_dtor(a_this, a_flags);
+	}
+
 	void HavokHooks::hkbClipGenerator_Activate(RE::hkbClipGenerator* a_this, const RE::hkbContext& a_context)
 	{
 		bool bAdded;
@@ -129,9 +139,19 @@ namespace Hooks
 		}
 	}
 
+	void* HavokHooks::BSSynchronizedClipGenerator_dtor(RE::BSSynchronizedClipGenerator* a_this, std::uint32_t a_flags)
+	{
+		if (const auto main = RE::Main::GetSingleton(); main && main->GetRuntimeData().gameActive) {
+			OpenAnimationReplacer::GetSingleton().OnSynchronizedClipGeneratorDestroyed(a_this);
+		}
+
+		// a_flags must be forwarded; it arrives in edx
+		return _BSSynchronizedClipGenerator_dtor(a_this, a_flags);
+	}
+
 	void HavokHooks::BSSynchronizedClipGenerator_Activate(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context)
 	{
-		ActiveSynchronizedAnimation* activeSynchronizedAnimation = OpenAnimationReplacer::GetSingleton().GetActiveSynchronizedAnimation(a_this->synchronizedScene);
+		auto activeSynchronizedAnimation = OpenAnimationReplacer::GetSingleton().GetActiveSynchronizedAnimation(a_this->synchronizedScene);
 
 		if (activeSynchronizedAnimation) {
 			activeSynchronizedAnimation->OnSynchronizedClipPreActivate(a_this, a_context);
@@ -163,11 +183,12 @@ namespace Hooks
 		OpenAnimationReplacer::GetSingleton().OnSynchronizedClipDeactivate(a_this, a_context);
 	}
 
-	void HavokHooks::BGSSynchronizedAnimationInstance_dtor(RE::BGSSynchronizedAnimationInstance* a_this)
+	void* HavokHooks::BGSSynchronizedAnimationInstance_dtor(RE::BGSSynchronizedAnimationInstance* a_this, std::uint32_t a_flags)
 	{
 		OpenAnimationReplacer::GetSingleton().RemoveActiveSynchronizedAnimation(a_this);
 
-		_BGSSynchronizedAnimationInstance_dtor(a_this);
+		// a_flags must be forwarded; it arrives in edx
+		return _BGSSynchronizedAnimationInstance_dtor(a_this, a_flags);
 	}
 
 	void HavokHooks::BGSSynchronizedAnimationInstance_OnDeactivate(RE::BGSSynchronizedAnimationInstance* a_this)

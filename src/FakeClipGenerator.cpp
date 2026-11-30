@@ -94,7 +94,7 @@ void FakeClipGenerator::Activate(const RE::hkbContext& a_context)
 
 	// replicate the relevant part of hkbClipGenerator::Activate
 
-	if (!userData) {
+	if (!userData && !animationControl) {
 		const auto animationFileManagerSingleton = RE::AnimationFileManagerSingleton::GetSingleton();
 		animationFileManagerSingleton->Queue(a_context, fakeClipGeneratorPtr, nullptr);
 	}

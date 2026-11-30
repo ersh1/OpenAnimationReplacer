@@ -281,6 +281,34 @@ void OpenAnimationReplacer::RemoveActiveClip(RE::hkbClipGenerator* a_clipGenerat
 	}
 }
 
+void OpenAnimationReplacer::OnClipGeneratorDestroyed(RE::hkbClipGenerator* a_clipGenerator)
+{
+	std::shared_ptr<ActiveClip> activeClip = nullptr;
+
+	{
+		WriteLocker locker(_activeClipsLock);
+
+		if (const auto search = _activeClips.find(a_clipGenerator); search != _activeClips.end()) {
+			activeClip = search->second;
+			_activeClips.erase(search);
+		}
+	}
+
+	if (activeClip) {
+		logger::info("Removing ActiveClip for destroyed clip generator");
+		activeClip->OnClipGeneratorDestroyed();
+	}
+}
+
+void OpenAnimationReplacer::OnSynchronizedClipGeneratorDestroyed(RE::BSSynchronizedClipGenerator* a_synchronizedClipGenerator)
+{
+	ReadLocker locker(_activeSynchronizedAnimationsLock);
+
+	for (auto& activeSynchronizedAnimation : _activeSynchronizedAnimations | std::views::values) {
+		activeSynchronizedAnimation->OnSynchronizedClipGeneratorDestroyed(a_synchronizedClipGenerator);
+	}
+}
+
 void OpenAnimationReplacer::ForEachActiveClip(const std::function<void(ActiveClip*)>& a_func) const
 {
 	ReadLocker locker(_activeClipsLock);
@@ -320,24 +348,26 @@ ActiveSynchronizedAnimation* OpenAnimationReplacer::GetActiveSynchronizedAnimati
 	return nullptr;
 }
 
-ActiveSynchronizedAnimation* OpenAnimationReplacer::AddOrGetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance)
+std::shared_ptr<ActiveSynchronizedAnimation> OpenAnimationReplacer::AddOrGetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance)
 {
 	WriteLocker locker(_activeSynchronizedAnimationsLock);
 
-	auto [newClipIt, result] = _activeSynchronizedAnimations.try_emplace(a_synchronizedAnimationInstance, nullptr);
-	if (result) {
-		newClipIt->second = std::make_unique<ActiveSynchronizedAnimation>(a_synchronizedAnimationInstance);
+	if (_activeSynchronizedAnimations.erase(a_synchronizedAnimationInstance) > 0) {
+		logger::info("Discarding stale synchronized animation data for reused instance");
 	}
 
-	return newClipIt->second.get();
+	auto newClipIt = _activeSynchronizedAnimations.emplace(a_synchronizedAnimationInstance, nullptr).first;
+	newClipIt->second = std::make_shared<ActiveSynchronizedAnimation>(a_synchronizedAnimationInstance);
+
+	return newClipIt->second;
 }
 
-ActiveSynchronizedAnimation* OpenAnimationReplacer::GetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance)
+std::shared_ptr<ActiveSynchronizedAnimation> OpenAnimationReplacer::GetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance)
 {
 	ReadLocker locker(_activeSynchronizedAnimationsLock);
 
 	if (const auto search = _activeSynchronizedAnimations.find(a_synchronizedAnimationInstance); search != _activeSynchronizedAnimations.end()) {
-		return search->second.get();
+		return search->second;
 	}
 
 	return nullptr;

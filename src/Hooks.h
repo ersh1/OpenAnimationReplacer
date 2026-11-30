@@ -22,6 +22,7 @@ namespace Hooks
 
 			// Hook hkbClipGenerator vfuncs to add/remove/update ActiveClips
 			REL::Relocation<uintptr_t> hkbClipGeneratorVtbl{ RE::VTABLE_hkbClipGenerator[0] };
+			// _hkbClipGenerator_dtor = hkbClipGeneratorVtbl.write_vfunc(0x0, hkbClipGenerator_dtor);
 			_hkbClipGenerator_Activate = hkbClipGeneratorVtbl.write_vfunc(0x4, hkbClipGenerator_Activate);
 			_hkbClipGenerator_Update = hkbClipGeneratorVtbl.write_vfunc(0x5, hkbClipGenerator_Update);
 			_hkbClipGenerator_Deactivate = hkbClipGeneratorVtbl.write_vfunc(0x7, hkbClipGenerator_Deactivate);
@@ -30,6 +31,7 @@ namespace Hooks
 
 			// Hook synchronized clip related stuff
 			REL::Relocation<uintptr_t> BSSynchronizedClipGeneratorVtbl{ RE::VTABLE_BSSynchronizedClipGenerator[0] };
+			// _BSSynchronizedClipGenerator_dtor = BSSynchronizedClipGeneratorVtbl.write_vfunc(0x0, BSSynchronizedClipGenerator_dtor);
 			_BSSynchronizedClipGenerator_Activate = BSSynchronizedClipGeneratorVtbl.write_vfunc(0x4, BSSynchronizedClipGenerator_Activate);
 			_BSSynchronizedClipGenerator_Update = BSSynchronizedClipGeneratorVtbl.write_vfunc(0x5, BSSynchronizedClipGenerator_Update);
 			_BSSynchronizedClipGenerator_Deactivate = BSSynchronizedClipGeneratorVtbl.write_vfunc(0x7, BSSynchronizedClipGenerator_Deactivate);
@@ -93,11 +95,13 @@ namespace Hooks
 	private:
 		static void Nullsub();
 
+		static void* hkbClipGenerator_dtor(RE::hkbClipGenerator* a_this, std::uint32_t a_flags);
 		static void hkbClipGenerator_Activate(RE::hkbClipGenerator* a_this, const RE::hkbContext& a_context);
 		static void hkbClipGenerator_Update(RE::hkbClipGenerator* a_this, const RE::hkbContext& a_context, float a_timestep);
 		static void hkbClipGenerator_Deactivate(RE::hkbClipGenerator* a_this, const RE::hkbContext& a_context);
 		static void hkbClipGenerator_Generate(RE::hkbClipGenerator* a_this, const RE::hkbContext& a_context, const RE::hkbGeneratorOutput** a_activeChildrenOutput, RE::hkbGeneratorOutput& a_output, float a_timeOffset);
 		static void hkbClipGenerator_StartEcho(RE::hkbClipGenerator* a_this, float a_echoDuration);
+		static void* BSSynchronizedClipGenerator_dtor(RE::BSSynchronizedClipGenerator* a_this, std::uint32_t a_flags);
 		static void BSSynchronizedClipGenerator_Activate(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context);
 		static void BSSynchronizedClipGenerator_Update(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context, float a_timestep);
 		static void BSSynchronizedClipGenerator_Deactivate(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context);
@@ -120,11 +124,13 @@ namespace Hooks
 		static bool Unk3(RE::BShkbAnimationGraph* a_graph, const char* a_fileName, bool a3);
 
 		static inline REL::Relocation<decltype(Nullsub)> _Nullsub;
+		static inline REL::Relocation<decltype(hkbClipGenerator_dtor)> _hkbClipGenerator_dtor;
 		static inline REL::Relocation<decltype(hkbClipGenerator_Activate)> _hkbClipGenerator_Activate;
 		static inline REL::Relocation<decltype(hkbClipGenerator_Update)> _hkbClipGenerator_Update;
 		static inline REL::Relocation<decltype(hkbClipGenerator_Deactivate)> _hkbClipGenerator_Deactivate;
 		static inline REL::Relocation<decltype(hkbClipGenerator_Generate)> _hkbClipGenerator_Generate;
 		static inline REL::Relocation<decltype(hkbClipGenerator_StartEcho)> _hkbClipGenerator_StartEcho;
+		static inline REL::Relocation<decltype(BSSynchronizedClipGenerator_dtor)> _BSSynchronizedClipGenerator_dtor;
 		static inline REL::Relocation<decltype(BSSynchronizedClipGenerator_Activate)> _BSSynchronizedClipGenerator_Activate;
 		static inline REL::Relocation<decltype(BSSynchronizedClipGenerator_Update)> _BSSynchronizedClipGenerator_Update;
 		static inline REL::Relocation<decltype(BSSynchronizedClipGenerator_Deactivate)> _BSSynchronizedClipGenerator_Deactivate;

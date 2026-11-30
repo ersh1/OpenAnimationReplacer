@@ -35,7 +35,26 @@ ActiveClip::ActiveClip(RE::hkbClipGenerator* a_clipGenerator, RE::hkbCharacter* 
 ActiveClip::~ActiveClip()
 {
 	UnregisterStateDataContainer();
+
+	if (_bClipGeneratorValid) {
+		RestoreOriginalAnimation();
+	} else {
+		UnregisterEventSink();
+		_triggersBackup = nullptr;
+		_originalTriggersBackup = nullptr;
+		_currentReplacementAnimation = nullptr;
+		_currentVariant = nullptr;
+	}
+}
+
+void ActiveClip::OnClipGeneratorDestroyed()
+{
+	if (!_bClipGeneratorValid) {
+		return;
+	}
+
 	RestoreOriginalAnimation();
+	_bClipGeneratorValid = false;
 }
 
 RE::BSEventNotifyControl ActiveClip::ProcessEvent(const RE::BSAnimationGraphEvent* a_event, [[maybe_unused]] RE::BSTEventSource<RE::BSAnimationGraphEvent>* a_eventSource)

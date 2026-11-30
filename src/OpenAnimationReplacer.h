@@ -47,13 +47,15 @@ public:
 	[[nodiscard]] std::vector<ActiveClip*> GetActiveClipsForRefr(RE::TESObjectREFR* a_refr) const;
 	ActiveClip* AddOrGetActiveClip(RE::hkbClipGenerator* a_clipGenerator, const RE::hkbContext& a_context, bool& a_bOutAdded);
 	void RemoveActiveClip(RE::hkbClipGenerator* a_clipGenerator);
+	void OnClipGeneratorDestroyed(RE::hkbClipGenerator* a_clipGenerator);
+	void OnSynchronizedClipGeneratorDestroyed(RE::BSSynchronizedClipGenerator* a_synchronizedClipGenerator);
 	void ForEachActiveClip(const std::function<void(ActiveClip*)>& a_func) const;
 
 	void OnActiveClipLoopOrEcho(ActiveClip* a_activeClip, bool a_bIsEcho);
 
 	[[nodiscard]] ActiveSynchronizedAnimation* GetActiveSynchronizedAnimationForRefr(RE::TESObjectREFR* a_refr) const;
-	ActiveSynchronizedAnimation* AddOrGetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance);
-	[[nodiscard]] ActiveSynchronizedAnimation* GetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance);
+	std::shared_ptr<ActiveSynchronizedAnimation> AddOrGetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance);
+	[[nodiscard]] std::shared_ptr<ActiveSynchronizedAnimation> GetActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance);
 	void RemoveActiveSynchronizedAnimation(RE::BGSSynchronizedAnimationInstance* a_synchronizedAnimationInstance);
 	void OnSynchronizedClipPreUpdate(RE::BSSynchronizedClipGenerator* a_synchronizedClipGenerator, const RE::hkbContext& a_context, float a_timestep);
 	void OnSynchronizedClipPostUpdate(RE::BSSynchronizedClipGenerator* a_synchronizedClipGenerator, const RE::hkbContext& a_context, float a_timestep);
@@ -180,7 +182,7 @@ protected:
 	std::unordered_map<RE::hkbClipGenerator*, std::shared_ptr<ActiveClip>> _activeClips;
 
 	mutable SharedLock _activeSynchronizedAnimationsLock;
-	std::unordered_map<RE::BGSSynchronizedAnimationInstance*, std::unique_ptr<ActiveSynchronizedAnimation>> _activeSynchronizedAnimations;
+	std::unordered_map<RE::BGSSynchronizedAnimationInstance*, std::shared_ptr<ActiveSynchronizedAnimation>> _activeSynchronizedAnimations;
 	std::unordered_map<RE::BSSynchronizedClipGenerator*, std::unique_ptr<ActiveScenelessSynchronizedClip>> _activeScenelessSynchronizedClips;
 
 	// For clips that are part of a synchronized animation where one of the involved animations is replaced and wants non annotation triggers removed.

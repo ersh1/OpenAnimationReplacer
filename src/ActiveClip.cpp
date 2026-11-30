@@ -216,10 +216,14 @@ void ActiveClip::ReplaceActiveAnimation(RE::hkbClipGenerator* a_clipGenerator, c
 	}
 
 	SetTransitioning(true, transitioningReason);
-	if (_parentSynchronizedClipGenerator) {
-		_parentSynchronizedClipGenerator->Deactivate(a_context);
-	} else {
-		a_clipGenerator->Deactivate(a_context);
+
+    // don't push an outgoing clip through deactivate() to prevent another crash path while swapping anims
+	if (blendTime <= 0.f) {
+		if (_parentSynchronizedClipGenerator) {
+			_parentSynchronizedClipGenerator->Deactivate(a_context);
+		} else {
+			a_clipGenerator->Deactivate(a_context);
+		}
 	}
 
 	Variant* variant = _queuedReplacement ? _queuedReplacement->variant : nullptr;

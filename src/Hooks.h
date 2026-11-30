@@ -101,7 +101,7 @@ namespace Hooks
 		static void BSSynchronizedClipGenerator_Activate(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context);
 		static void BSSynchronizedClipGenerator_Update(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context, float a_timestep);
 		static void BSSynchronizedClipGenerator_Deactivate(RE::BSSynchronizedClipGenerator* a_this, const RE::hkbContext& a_context);
-		static void BGSSynchronizedAnimationInstance_dtor(RE::BGSSynchronizedAnimationInstance* a_this);
+		static void* BGSSynchronizedAnimationInstance_dtor(RE::BGSSynchronizedAnimationInstance* a_this, std::uint32_t a_flags);
 		static void BGSSynchronizedAnimationInstance_OnDeactivate(RE::BGSSynchronizedAnimationInstance* a_this);
 		static void BGSSynchronizedAnimationInstance_Func9(RE::BGSSynchronizedAnimationInstance* a_this);
 		static void BGSSynchronizedAnimationInstance_Init(RE::BGSSynchronizedAnimationInstance* a_this);

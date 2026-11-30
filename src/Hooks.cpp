@@ -163,11 +163,12 @@ namespace Hooks
 		OpenAnimationReplacer::GetSingleton().OnSynchronizedClipDeactivate(a_this, a_context);
 	}
 
-	void HavokHooks::BGSSynchronizedAnimationInstance_dtor(RE::BGSSynchronizedAnimationInstance* a_this)
+	void* HavokHooks::BGSSynchronizedAnimationInstance_dtor(RE::BGSSynchronizedAnimationInstance* a_this, std::uint32_t a_flags)
 	{
 		OpenAnimationReplacer::GetSingleton().RemoveActiveSynchronizedAnimation(a_this);
 
-		_BGSSynchronizedAnimationInstance_dtor(a_this);
+		// a_flags must be forwarded; it arrives in edx
+		return _BGSSynchronizedAnimationInstance_dtor(a_this, a_flags);
 	}
 
 	void HavokHooks::BGSSynchronizedAnimationInstance_OnDeactivate(RE::BGSSynchronizedAnimationInstance* a_this)

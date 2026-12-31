@@ -225,7 +225,7 @@ private:
 	OpenAnimationReplacer() = default;
 	OpenAnimationReplacer(const OpenAnimationReplacer&) = delete;
 	OpenAnimationReplacer(OpenAnimationReplacer&&) = delete;
-	virtual ~OpenAnimationReplacer() = default;
+	virtual ~OpenAnimationReplacer();
 
 	OpenAnimationReplacer& operator=(const OpenAnimationReplacer&) = delete;
 	OpenAnimationReplacer& operator=(OpenAnimationReplacer&&) = delete;

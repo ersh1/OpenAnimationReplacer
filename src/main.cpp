@@ -12,6 +12,31 @@
 #include "MergeMapperPluginAPI.h"
 #include "TrueHUDAPI.h"
 
+namespace
+{
+	constinit bool processTerminating = false;
+}
+
+BOOL WINAPI DllMain(HINSTANCE, DWORD a_reason, LPVOID a_reserved)
+{
+	if (a_reason == DLL_PROCESS_DETACH && a_reserved != nullptr) {
+		processTerminating = true;
+	}
+	return TRUE;
+}
+
+OpenAnimationReplacer::~OpenAnimationReplacer()
+{
+	if (processTerminating) {
+		// Havok may already be gone at process exit. Do not release its project
+		// references during CRT teardown. Normal erasure and explicit unload
+		// still destroy every project.
+		for (auto& entry : _replacerProjectDatas) {
+			(void)entry.second.release();
+		}
+	}
+}
+
 void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 {
 	switch (a_msg->type) {

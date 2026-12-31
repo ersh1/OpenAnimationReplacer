@@ -1357,29 +1357,30 @@ void OpenAnimationReplacer::ForEachRegisteredStateData(std::function<void(IState
 
 void OpenAnimationReplacer::InitDefaultProjects() const
 {
-	// create a dummy male and female character to force the behaviors to load
-	if (const auto npcFactory = RE::IFormFactory::GetConcreteFormFactoryByType<RE::TESNPC>()) {
-		if (auto newNPC = npcFactory->Create()) {
-			if (const auto playerBase = RE::TESForm::LookupByID<RE::TESNPC>(0x7)) {
-				newNPC->race = playerBase->race;
-				TESForm_MakeTemporary(newNPC);
+	const auto npcFactory = RE::IFormFactory::GetConcreteFormFactoryByType<RE::TESNPC>();
+	const auto playerBase = RE::TESForm::LookupByID<RE::TESNPC>(0x7);
+	if (!npcFactory || !playerBase || !playerBase->race) {
+		return;
+	}
 
-				if (const auto dummyMaleCharacter = CreateDummyCharacter(newNPC)) {
-					dummyMaleCharacter->Load3D(false);
-					//dummyMaleCharacter->Disable();
-					//dummyMaleCharacter->SetDelete(true);
-				}
-
-				newNPC->actorData.actorBaseFlags.set(RE::ACTOR_BASE_DATA::Flag::kFemale);
-				if (const auto dummyFemaleCharacter = CreateDummyCharacter(newNPC)) {
-					dummyFemaleCharacter->Load3D(false);
-					//dummyFemaleCharacter->Disable();
-					//dummyFemaleCharacter->SetDelete(true);
-				}
-
-				//newNPC->SetDelete(true);
+	// Load3D initializes the default project and queues its replacement clips.
+	// Release the temporary skeleton before the engine tears down its scene.
+	const auto warmProject = [this](RE::TESNPC* a_base) {
+		if (auto actor = CreateDummyCharacter(a_base)) {
+			actor->Load3D(false);
+			const bool attached = actor->Get3D() != nullptr;
+			if (attached) {
+				actor->Set3D(nullptr, false);
 			}
+			logger::info("Default behavior preload: attached={} released={}", attached, actor->Get3D() == nullptr);
 		}
+	};
+	if (auto npc = npcFactory->Create()) {
+		npc->race = playerBase->race;
+		TESForm_MakeTemporary(npc);
+		warmProject(npc);
+		npc->actorData.actorBaseFlags.set(RE::ACTOR_BASE_DATA::Flag::kFemale);
+		warmProject(npc);
 	}
 }
 
